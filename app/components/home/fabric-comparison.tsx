@@ -9,7 +9,7 @@ export function FabricComparison() {
   return (
     <section
       id="fabric-guide"
-      className="relative w-full border-t border-white/10 bg-[#0B0F19] px-4 py-20 text-white sm:px-6 lg:px-8"
+      className="relative w-full border-t border-slate-200 bg-slate-50 px-4 py-20 text-slate-900 transition-colors duration-300 dark:border-white/10 dark:bg-[#0B0F19] dark:text-white sm:px-6 lg:px-8"
     >
       <div className="container mx-auto max-w-7xl">
         {/* Section Header */}
@@ -27,13 +27,13 @@ export function FabricComparison() {
           </p>
 
           {/* Tab Selector */}
-          <div className="mt-8 inline-flex rounded-xl border border-white/10 bg-[#12161F] p-1.5">
+          <div className="mt-8 inline-flex rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm dark:border-white/10 dark:bg-[#12161F]">
             <button
               onClick={() => setActiveTab('gsm')}
               className={`flex items-center gap-2 rounded-lg px-5 py-2 text-xs font-bold transition-all ${
                 activeTab === 'gsm'
                   ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
               <Layers className="h-4 w-4" />
@@ -44,7 +44,7 @@ export function FabricComparison() {
               className={`flex items-center gap-2 rounded-lg px-5 py-2 text-xs font-bold transition-all ${
                 activeTab === 'membrane'
                   ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
               <Droplets className="h-4 w-4" />
@@ -56,22 +56,22 @@ export function FabricComparison() {
         {/* Comparison Grid */}
         <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2">
           {/* Card 1: Fast Fashion Standard */}
-          <div className="relative rounded-2xl border border-white/5 bg-[#12151C]/60 p-6 sm:p-8">
-            <div className="flex items-center justify-between border-b border-white/5 pb-4">
+          <div className="relative rounded-2xl border border-slate-200 bg-white p-6 shadow-md dark:border-white/5 dark:bg-[#12151C]/60 sm:p-8">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-white/5">
               <div>
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                   Ordinary Fast-Fashion
                 </span>
-                <h3 className="mt-1 font-display text-xl font-bold text-slate-300">
+                <h3 className="mt-1 font-display text-xl font-bold text-slate-800 dark:text-slate-300">
                   {activeTab === 'gsm' ? '280–320 GSM Lightweight' : 'Water-Resistant DWR Coating'}
                 </h3>
               </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-400">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-500 dark:text-rose-400">
                 <X className="h-5 w-5" />
               </div>
             </div>
 
-            <ul className="mt-6 space-y-4 text-xs text-slate-400">
+            <ul className="mt-6 space-y-4 text-xs text-slate-600 dark:text-slate-400">
               {activeTab === 'gsm' ? (
                 <>
                   <li className="flex items-start gap-3">
@@ -119,26 +119,26 @@ export function FabricComparison() {
           </div>
 
           {/* Card 2: PulseWear Heavyweight Standard */}
-          <div className="relative rounded-2xl border border-indigo-500/40 bg-gradient-to-b from-[#161B26] to-[#12161F] p-6 shadow-2xl shadow-indigo-500/10 sm:p-8">
+          <div className="relative rounded-2xl border border-indigo-200 bg-gradient-to-b from-indigo-50/90 via-white to-white p-6 shadow-xl shadow-indigo-500/10 dark:border-indigo-500/40 dark:from-[#161B26] dark:via-[#141822] dark:to-[#12161F] sm:p-8">
             {/* Top highlight glow */}
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400 to-transparent" />
 
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-white/10">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:border-indigo-400/30 dark:bg-indigo-500/20 dark:text-indigo-300">
                   <Shield className="h-3 w-3" />
                   PulseWear Specification
                 </span>
-                <h3 className="mt-1 font-display text-xl font-bold text-white">
+                <h3 className="mt-1 font-display text-xl font-bold text-slate-900 dark:text-white">
                   {activeTab === 'gsm' ? '500 GSM Organic Loopback' : '20,000 MM 3-Layer Membrane'}
                 </h3>
               </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                 <Check className="h-5 w-5" />
               </div>
             </div>
 
-            <ul className="mt-6 space-y-4 text-xs text-slate-200">
+            <ul className="mt-6 space-y-4 text-xs text-slate-700 dark:text-slate-200">
               {activeTab === 'gsm' ? (
                 <>
                   <li className="flex items-start gap-3">

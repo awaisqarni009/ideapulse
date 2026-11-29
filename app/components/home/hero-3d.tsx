@@ -67,12 +67,9 @@ export function Hero3D({ onSelectCategory }: Hero3DProps) {
       </div>
 
       {/* 2. Main 3D Stage Container */}
-      <div className="container relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-4 pb-8 pt-4 sm:px-6 sm:pb-10 sm:pt-6 lg:px-8 lg:pb-12">
-        {/* Top Empty Space to allow clearance for header */}
-        <div className="h-2 sm:h-3" />
-
+      <div className="container relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-4 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-8 lg:px-8 lg:pb-12">
         {/* 3. Center Sandwich Layout: Giant Typography + 3D Model */}
-        <div className="relative my-auto flex min-h-[260px] flex-1 items-center justify-center py-2 sm:min-h-[300px] lg:min-h-[360px]">
+        <div className="relative my-auto flex min-h-[310px] flex-1 items-center justify-center py-4 sm:min-h-[370px] lg:min-h-[430px]">
           {/* LAYER A: Background Brand Typography (Positioned BEHIND Model in 3D Z-space) */}
           <div
             className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center transition-transform duration-500 ease-out"
@@ -133,22 +130,28 @@ export function Hero3D({ onSelectCategory }: Hero3DProps) {
 
           {/* LAYER B: The 3D Streetwear Model (Positioned IN FRONT of text, with parallax tilt) */}
           <div
-            className="pointer-events-none absolute left-1/2 top-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center transition-transform duration-300 ease-out"
+            className="pointer-events-none absolute inset-x-0 top-1/2 z-20 flex -translate-y-1/2 items-center justify-center transition-transform duration-300 ease-out"
             style={{
-              transform: `translate3d(calc(-50% + ${mousePos.x * 18}px), calc(-50% + ${mousePos.y * 12}px), 40px) rotateY(${mousePos.x * 5}deg) rotateX(${-mousePos.y * 5}deg)`,
+              transform: `translate3d(${mousePos.x * 18}px, calc(-50% + ${mousePos.y * 12}px), 40px) rotateY(${mousePos.x * 5}deg) rotateX(${-mousePos.y * 5}deg)`,
             }}
           >
-            {/* Model Cutout Image - Pure Transparent PNG */}
-            <div className="relative h-[280px] w-auto max-w-[85vw] sm:h-[340px] lg:h-[400px] xl:h-[450px]">
+            {/* Subtle Studio Halo behind character */}
+            <div className="pointer-events-none absolute h-[240px] w-[240px] rounded-full bg-gradient-to-tr from-indigo-500/20 via-cyan-400/15 to-violet-500/20 blur-2xl dark:from-indigo-500/25 dark:via-cyan-400/10 dark:to-violet-500/20 sm:h-[320px] sm:w-[320px] lg:h-[380px] lg:w-[380px]" />
+
+            {/* Model Cutout Image - Pure Transparent PNG with crisp Bright/Dark shadow */}
+            <div className="relative h-[270px] w-auto max-w-[85vw] sm:h-[330px] lg:h-[380px] xl:h-[420px]">
               <img
                 src="/images/streetwear-hero-model.png"
                 alt="PULSEWEAR 3D Streetwear Model"
-                className="h-full w-auto object-contain drop-shadow-[0_25px_50px_rgba(0,0,0,0.9)]"
+                className="h-full w-auto object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.18)] dark:drop-shadow-[0_25px_50px_rgba(0,0,0,0.9)]"
               />
+
+              {/* Floor Contact Shadow */}
+              <div className="pointer-events-none absolute -bottom-2 left-1/2 h-4 w-3/5 -translate-x-1/2 rounded-full bg-slate-900/15 blur-md dark:bg-black/70" />
 
               {/* Ambient Specular Highlight following cursor */}
               <div
-                className="pointer-events-none absolute inset-0 opacity-25 mix-blend-overlay transition-opacity duration-300"
+                className="pointer-events-none absolute inset-0 opacity-20 mix-blend-overlay transition-opacity duration-300"
                 style={{
                   background: `radial-gradient(circle at ${50 + mousePos.x * 30}% ${40 + mousePos.y * 30}%, rgba(99,102,241,0.3) 0%, transparent 60%)`,
                 }}

@@ -33,7 +33,7 @@ export default function ShellStory() {
   return (
     <section
       id="craftsmanship"
-      className="relative w-full border-t border-white/10 bg-[#0B0F19] px-4 py-16 text-[#F2F5F7] sm:px-6 lg:px-8 lg:py-24"
+      className="relative w-full border-t border-slate-200 bg-slate-50 px-4 py-16 text-slate-900 transition-colors duration-300 dark:border-white/10 dark:bg-[#0B0F19] dark:text-[#F2F5F7] sm:px-6 lg:px-8 lg:py-24"
     >
       <div className="container mx-auto max-w-7xl">
         {/* Section Header */}
@@ -100,53 +100,61 @@ export default function ShellStory() {
         </div>
 
         {/* Feature Highlights Grid Underneath Video */}
-        <div className="mt-12 rounded-2xl border border-white/10 bg-[#12161F]/80 p-6 backdrop-blur-md">
+        <div className="mt-12 rounded-2xl border border-slate-200 bg-white p-6 shadow-md backdrop-blur-md dark:border-white/10 dark:bg-[#12161F]/80">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex items-center gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-400">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                 <Droplets className="h-5 w-5" />
               </div>
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
                   YKK AquaGuard®
                 </h4>
-                <p className="text-[11px] text-slate-400">Waterproof sealed zipper tracks</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                  Waterproof sealed zipper tracks
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-400">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
                 <Lock className="h-5 w-5" />
               </div>
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
                   German Fidlock®
                 </h4>
-                <p className="text-[11px] text-slate-400">Magnetic quick-release buckles</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                  Magnetic quick-release buckles
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                 <Shield className="h-5 w-5" />
               </div>
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
                   100% Taped Seams
                 </h4>
-                <p className="text-[11px] text-slate-400">Thermo-welded leak prevention</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                  Thermo-welded leak prevention
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-500/30 bg-violet-500/10 text-violet-400">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400">
                 <Wind className="h-5 w-5" />
               </div>
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
                   Laser Underarm Vents
                 </h4>
-                <p className="text-[11px] text-slate-400">Regulates internal temperature</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                  Regulates internal temperature
+                </p>
               </div>
             </div>
           </div>

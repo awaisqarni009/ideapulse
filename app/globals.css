@@ -298,6 +298,10 @@ html:not(.dark) .hover\:text-white:hover {
   color: #0f172a !important;
 }
 
+html:not(.dark) .text-transparent {
+  color: transparent !important;
+}
+
 /* Light Mode Borders */
 html:not(.dark) .border-white\/10,
 html:not(.dark) .border-white\/5,
