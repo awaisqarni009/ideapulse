@@ -30,14 +30,53 @@ export function PulseWearLogo({
 
   const content = (
     <div className={`group flex select-none items-center gap-3 ${className}`}>
-      {/* Modern High-End Logo Emblem */}
+      {/* Modern High-End Logo Emblem (Adapts between Bright & Dark Mode) */}
       <div
-        className={`relative flex ${iconSizes[size]} shrink-0 items-center justify-center overflow-hidden rounded-xl border border-indigo-500/30 bg-[#07090e] shadow-lg shadow-indigo-500/20 transition-all duration-300 group-hover:scale-105 group-hover:border-indigo-400 group-hover:shadow-indigo-500/40`}
+        className={`relative flex ${iconSizes[size]} shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-indigo-50 shadow-md shadow-indigo-500/10 transition-all duration-300 group-hover:scale-105 group-hover:border-indigo-400 dark:border-indigo-500/30 dark:bg-[#07090e] dark:from-[#07090e] dark:via-[#07090e] dark:to-[#07090e] dark:shadow-indigo-500/20 dark:group-hover:shadow-indigo-500/40`}
       >
+        {/* Bright Mode Crisp Architectural Monogram */}
+        <svg
+          viewBox="0 0 40 40"
+          className="h-full w-full p-1.5 transition-transform duration-500 group-hover:scale-110 dark:hidden"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="pw-light-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#4F46E5" />
+              <stop offset="100%" stopColor="#0891B2" />
+            </linearGradient>
+          </defs>
+          <rect
+            x="2"
+            y="2"
+            width="36"
+            height="36"
+            rx="8"
+            fill="none"
+            stroke="url(#pw-light-grad)"
+            strokeWidth="1.5"
+            strokeOpacity="0.35"
+          />
+          <text
+            x="50%"
+            y="54%"
+            dominantBaseline="middle"
+            textAnchor="middle"
+            fill="#0F172A"
+            fontSize="15"
+            fontWeight="900"
+            fontFamily="system-ui, sans-serif"
+            letterSpacing="-0.5"
+          >
+            PW
+          </text>
+        </svg>
+
+        {/* Dark Mode Emblem */}
         <img
           src="/images/pulsewear-logo.jpg"
           alt="PulseWear Logo"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+          className="hidden h-full w-full object-cover transition-transform duration-500 group-hover:scale-110 dark:block"
         />
 
         {/* Ambient Specular Highlight */}
