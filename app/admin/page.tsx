@@ -451,9 +451,9 @@ export default function AdminPage() {
   // Products Tab View Mode: 'table' | 'grid'
   const [productViewMode, setProductViewMode] = useState<'table' | 'grid'>('table');
   const [productSearch, setProductSearch] = useState('');
-  const [productCategoryFilter, setProductCategoryFilter] = useState<'all' | 'hoodie' | 'jacket'>(
-    'all',
-  );
+  const [productCategoryFilter, setProductCategoryFilter] = useState<
+    'all' | 'hoodie' | 'jacket' | 'cargo' | 'tee' | 'accessories'
+  >('all');
 
   // Users Tab Filters
   const [userSearch, setUserSearch] = useState('');
@@ -478,9 +478,20 @@ export default function AdminPage() {
   // Form Fields
   const [prodTitle, setProdTitle] = useState('');
   const [prodSubtitle, setProdSubtitle] = useState('');
-  const [prodCategory, setProdCategory] = useState<'hoodie' | 'jacket'>('hoodie');
+  const [prodCategory, setProdCategory] = useState<
+    'hoodie' | 'jacket' | 'cargo' | 'tee' | 'accessories'
+  >('hoodie');
   const [prodSubcategory, setProdSubcategory] = useState<
-    'pullover' | 'zip_up' | 'bomber' | 'puffer' | 'techwear' | 'windbreaker'
+    | 'pullover'
+    | 'zip_up'
+    | 'bomber'
+    | 'puffer'
+    | 'techwear'
+    | 'windbreaker'
+    | 'cargo_pant'
+    | 'oversized_tee'
+    | 'headwear'
+    | 'bag'
   >('pullover');
   const [prodPrice, setProdPrice] = useState('98');
   const [prodComparePrice, setProdComparePrice] = useState('125');

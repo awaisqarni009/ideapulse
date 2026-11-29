@@ -69,7 +69,9 @@ const FEATURED_REVIEWS: DisplayReview[] = [
 ];
 
 export default function ReviewsPage() {
-  const [filterCategory, setFilterCategory] = useState<'all' | 'hoodie' | 'jacket'>('all');
+  const [filterCategory, setFilterCategory] = useState<
+    'all' | 'hoodie' | 'jacket' | 'cargo' | 'tee' | 'accessories'
+  >('all');
 
   const allReviews = useMemo(() => {
     const productReviews: DisplayReview[] = PRODUCTS.flatMap((p) =>

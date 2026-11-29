@@ -138,7 +138,15 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
             {product.title}
           </h3>
           <div className="line-clamp-1 text-xs text-slate-500 dark:text-[#8A8F95]">
-            {product.category === 'hoodie' ? 'Heavyweight Hoodie' : 'Tactical Shell'}
+            {product.category === 'hoodie'
+              ? 'Heavyweight Hoodie'
+              : product.category === 'jacket'
+                ? 'Tactical Shell'
+                : product.category === 'cargo'
+                  ? 'Tactical Cargo'
+                  : product.category === 'tee'
+                    ? 'Oversized Boxy Tee'
+                    : 'Tactical Gear'}
           </div>
 
           {/* Spec line: the only place GSM appears §7.4 */}
