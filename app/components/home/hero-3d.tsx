@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useRef, useState, useEffect } from 'react';
-import { ArrowRight, ChevronRight, Sparkles, Shield, Flame } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 
 interface Hero3DProps {
   onSelectCategory: (category: 'hoodie' | 'jacket' | 'all') => void;
@@ -9,6 +10,7 @@ interface Hero3DProps {
 
 export function Hero3D({ onSelectCategory }: Hero3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
 
@@ -128,26 +130,67 @@ export function Hero3D({ onSelectCategory }: Hero3DProps) {
             </div>
           </div>
 
-          {/* LAYER B: The 3D Streetwear Model (Positioned IN FRONT of text, with parallax tilt) */}
+          {/* LAYER B: The 3D Pakistani Hoodie Model (Walks Forward on Page Open + Parallax Tilt) */}
           <div
             className="pointer-events-none absolute inset-x-0 top-1/2 z-20 flex -translate-y-1/2 items-center justify-center transition-transform duration-300 ease-out"
             style={{
               transform: `translate3d(${mousePos.x * 18}px, calc(-50% + ${mousePos.y * 12}px), 40px) rotateY(${mousePos.x * 5}deg) rotateX(${-mousePos.y * 5}deg)`,
             }}
           >
-            {/* Subtle Studio Halo behind character */}
-            <div className="pointer-events-none absolute h-[240px] w-[240px] rounded-full bg-gradient-to-tr from-indigo-500/20 via-cyan-400/15 to-violet-500/20 blur-2xl dark:from-indigo-500/25 dark:via-cyan-400/10 dark:to-violet-500/20 sm:h-[320px] sm:w-[320px] lg:h-[380px] lg:w-[380px]" />
+            {/* Subtle Studio Halo behind character expanding as he walks in */}
+            <motion.div
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.7 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none absolute h-[250px] w-[250px] rounded-full bg-gradient-to-tr from-indigo-500/20 via-cyan-400/15 to-violet-500/20 blur-2xl dark:from-indigo-500/25 dark:via-cyan-400/10 dark:to-violet-500/20 sm:h-[320px] sm:w-[320px] lg:h-[390px] lg:w-[390px]"
+            />
 
-            {/* Model Cutout Image - Pure Transparent PNG with crisp Bright/Dark shadow */}
-            <div className="relative h-[270px] w-auto max-w-[85vw] sm:h-[330px] lg:h-[380px] xl:h-[420px]">
+            {/* Walk-Forward Stride Stage */}
+            <motion.div
+              initial={
+                prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.68, y: 26, rotate: -1.4 }
+              }
+              animate={
+                prefersReduced
+                  ? { opacity: 1 }
+                  : {
+                      opacity: [0, 1, 1, 1, 1, 1],
+                      scale: [0.68, 0.77, 0.85, 0.92, 0.97, 1],
+                      y: [26, 11, 17, 4, 10, 0],
+                      rotate: [-1.4, 1.3, -1.0, 0.7, -0.3, 0],
+                    }
+              }
+              transition={
+                prefersReduced
+                  ? { duration: 0.35 }
+                  : {
+                      duration: 1.45,
+                      times: [0, 0.2, 0.4, 0.62, 0.82, 1],
+                      ease: 'easeOut',
+                    }
+              }
+              className="relative flex h-[280px] w-auto max-w-[85vw] flex-col items-center justify-center sm:h-[340px] lg:h-[390px] xl:h-[430px]"
+            >
               <img
-                src="/images/streetwear-hero-model.png"
-                alt="PULSEWEAR 3D Streetwear Model"
-                className="h-full w-auto object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.18)] dark:drop-shadow-[0_25px_50px_rgba(0,0,0,0.9)]"
+                src="/images/streetwear-hero-model-pk.png"
+                alt="PulseWear Pakistani Streetwear Model in 500 GSM Hoodie"
+                className="h-full w-auto object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.16)] dark:drop-shadow-[0_25px_50px_rgba(0,0,0,0.9)]"
               />
 
-              {/* Floor Contact Shadow */}
-              <div className="pointer-events-none absolute -bottom-2 left-1/2 h-4 w-3/5 -translate-x-1/2 rounded-full bg-slate-900/15 blur-md dark:bg-black/70" />
+              {/* Dynamic Floor Contact Shadow scaling as he steps forward */}
+              <motion.div
+                initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scaleX: 0.5 }}
+                animate={
+                  prefersReduced
+                    ? { opacity: 1 }
+                    : {
+                        opacity: [0, 0.4, 0.6, 0.8, 1],
+                        scaleX: [0.5, 0.68, 0.82, 0.94, 1],
+                      }
+                }
+                transition={{ duration: 1.45, ease: 'easeOut' }}
+                className="pointer-events-none absolute -bottom-2 left-1/2 h-3.5 w-3/5 -translate-x-1/2 rounded-full bg-slate-900/15 blur-md dark:bg-black/75"
+              />
 
               {/* Ambient Specular Highlight following cursor */}
               <div
@@ -156,7 +199,7 @@ export function Hero3D({ onSelectCategory }: Hero3DProps) {
                   background: `radial-gradient(circle at ${50 + mousePos.x * 30}% ${40 + mousePos.y * 30}%, rgba(99,102,241,0.3) 0%, transparent 60%)`,
                 }}
               />
-            </div>
+            </motion.div>
           </div>
         </div>
 
@@ -172,11 +215,8 @@ export function Hero3D({ onSelectCategory }: Hero3DProps) {
               </span>
             </div>
 
-            <h1 className="mt-2 font-display text-2xl font-black uppercase tracking-tight text-white sm:text-3xl lg:text-4xl xl:text-5xl">
-              CRAFTED FOR{' '}
-              <span className="bg-gradient-to-r from-indigo-400 via-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                ENDURANCE
-              </span>
+            <h1 className="mt-2 font-display text-2xl font-black uppercase tracking-tight text-slate-900 dark:text-white sm:text-3xl lg:text-4xl xl:text-5xl">
+              CRAFTED FOR <span className="text-[#4F46E5] dark:text-[#22D3EE]">ENDURANCE</span>
             </h1>
 
             <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
