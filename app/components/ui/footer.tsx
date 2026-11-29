@@ -10,7 +10,7 @@ export function Footer() {
   const { currency, setCurrency, currenciesList, currencyConfig } = useCurrency();
 
   return (
-    <footer className="w-full border-t border-white/10 bg-[#15181B] px-4 pb-12 pt-16 text-[#8A8F95] sm:px-6 lg:px-8">
+    <footer className="w-full border-t border-slate-200 bg-gradient-to-b from-slate-100 to-slate-200/80 px-4 pb-12 pt-16 text-slate-600 transition-colors duration-300 dark:border-white/10 dark:from-[#0D1017] dark:to-[#080A0F] dark:text-slate-400 sm:px-6 lg:px-8">
       <div className="container mx-auto max-w-7xl">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-5 lg:gap-12">
           {/* Brand Col */}
@@ -32,31 +32,22 @@ export function Footer() {
             </h3>
             <ul className="mt-4 space-y-2 text-xs">
               <li>
-                <Link
-                  href="/?category=hoodie#catalog"
-                  className="transition-colors hover:text-white"
-                >
+                <Link href="/category/hoodie" className="transition-colors hover:text-white">
                   500 GSM Hoodies
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/?category=jacket#catalog"
-                  className="transition-colors hover:text-white"
-                >
+                <Link href="/category/jacket" className="transition-colors hover:text-white">
                   Tactical Jackets
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/?category=bestseller#catalog"
-                  className="transition-colors hover:text-white"
-                >
+                <Link href="/category/bestseller" className="transition-colors hover:text-white">
                   Best Sellers
                 </Link>
               </li>
               <li>
-                <Link href="/?category=new#catalog" className="transition-colors hover:text-white">
+                <Link href="/category/new" className="transition-colors hover:text-white">
                   New Drops
                 </Link>
               </li>
@@ -101,6 +92,16 @@ export function Footer() {
               <li>
                 <Link href="/about" className="transition-colors hover:text-white">
                   About PulseWear
+                </Link>
+              </li>
+              <li>
+                <Link href="/reviews" className="transition-colors hover:text-white">
+                  Verified Reviews
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="transition-colors hover:text-white">
+                  Contact & Studio
                 </Link>
               </li>
               <li>

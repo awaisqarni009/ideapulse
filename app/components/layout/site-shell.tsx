@@ -10,6 +10,7 @@ import { CurrencyProvider } from '@/lib/store/currency-context';
 import { CartDrawer } from '@/app/components/store/cart-drawer';
 import { CookieBanner } from '@/app/components/ui/cookie-banner';
 import { ElfsightChatbot } from '@/app/components/ui/elfsight-chatbot';
+import { ScrollToTopButton } from '@/app/components/ui/scroll-to-top';
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -39,6 +40,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <Footer />
           {/* Elfsight AI Chatbot */}
           <ElfsightChatbot />
+          {/* Floating Scroll to Top Button */}
+          <ScrollToTopButton />
           {/* Cookie Consent Interface */}
           <CookieBanner />
         </WishlistProvider>

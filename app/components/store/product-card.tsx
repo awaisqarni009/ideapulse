@@ -41,7 +41,7 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
       onClick={() => onQuickView && onQuickView(product)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="group relative flex cursor-pointer flex-col bg-transparent text-[#F2F5F7] focus-within:ring-2 focus-within:ring-[#F2F5F7]"
+      className="group relative flex cursor-pointer flex-col bg-transparent text-slate-900 transition-transform duration-200 focus-within:ring-2 focus-within:ring-indigo-500 hover:-translate-y-1 motion-reduce:transition-none dark:text-[#F2F5F7] dark:focus-within:ring-[#F2F5F7]"
       tabIndex={0}
       role="button"
       aria-label={`View specs for ${product.title}`}
@@ -81,6 +81,8 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
         <img
           src={product.image}
           alt={product.title}
+          loading="lazy"
+          decoding="async"
           className={`duration-240 h-full w-full object-cover transition-opacity ${
             isHovered && product.secondaryImage ? 'opacity-0' : 'opacity-100'
           }`}
@@ -91,6 +93,8 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
           <img
             src={product.secondaryImage}
             alt={`${product.title} alternate angle`}
+            loading="lazy"
+            decoding="async"
             className={`duration-240 absolute inset-0 h-full w-full object-cover transition-opacity ${
               isHovered ? 'opacity-100' : 'opacity-0'
             }`}
@@ -130,28 +134,28 @@ export function ProductCard({ product, onQuickView }: ProductCardProps) {
       {/* Product Details Section (Typography & Tabular Numerals §7.4) */}
       <div className="flex flex-1 flex-col justify-between pb-1 pt-3">
         <div>
-          <h3 className="line-clamp-1 font-display text-sm font-bold text-white transition-colors group-hover:text-[#DEDBD2]">
+          <h3 className="line-clamp-1 font-display text-sm font-bold text-slate-900 transition-colors group-hover:text-indigo-600 dark:text-white dark:group-hover:text-[#DEDBD2]">
             {product.title}
           </h3>
-          <div className="line-clamp-1 text-xs text-[#8A8F95]">
+          <div className="line-clamp-1 text-xs text-slate-500 dark:text-[#8A8F95]">
             {product.category === 'hoodie' ? 'Heavyweight Hoodie' : 'Tactical Shell'}
           </div>
 
           {/* Spec line: the only place GSM appears §7.4 */}
-          <div className="mt-1 font-sans text-xs font-medium text-slate-400">
-            <span className="text-slate-300">{product.weightGsm} GSM</span>
-            <span className="mx-1.5 text-slate-600">·</span>
+          <div className="mt-1 font-sans text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span className="text-slate-700 dark:text-slate-300">{product.weightGsm} GSM</span>
+            <span className="mx-1.5 text-slate-400 dark:text-slate-600">·</span>
             <span>{activeColor.name}</span>
           </div>
         </div>
 
         {/* Pricing with Tabular Numerals §7.4 */}
-        <div className="mt-2 flex items-baseline gap-2 border-t border-white/5 pt-2">
-          <span className="text-sm font-bold tabular-nums text-white">
+        <div className="mt-2 flex items-baseline gap-2 border-t border-slate-200 pt-2 dark:border-white/5">
+          <span className="text-sm font-bold tabular-nums text-slate-900 dark:text-white">
             {formatPrice(product.price)}
           </span>
           {product.originalPrice && (
-            <span className="text-xs tabular-nums text-[#8A8F95] line-through">
+            <span className="text-xs tabular-nums text-slate-400 line-through dark:text-[#8A8F95]">
               {formatPrice(product.originalPrice)}
             </span>
           )}

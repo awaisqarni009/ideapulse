@@ -230,7 +230,7 @@ export function Header() {
                             {filteredProducts.map((p) => (
                               <Link
                                 key={p.id}
-                                href={`/?category=${p.category}#catalog`}
+                                href={`/category/${p.category}`}
                                 onClick={() => {
                                   setCategoryMenuOpen(false);
                                   setCategorySearch('');
@@ -267,7 +267,7 @@ export function Header() {
                       <div className="flex items-center justify-between border-b border-white/10 pb-1.5 font-sans text-[10px] font-bold uppercase tracking-wider text-slate-400">
                         <span>Collections</span>
                         <Link
-                          href="/#catalog"
+                          href="/category/all"
                           onClick={() => setCategoryMenuOpen(false)}
                           className="text-[#FF5A1F] hover:underline"
                         >
@@ -277,7 +277,7 @@ export function Header() {
 
                       <div className="mt-2 space-y-1">
                         <Link
-                          href="/#catalog"
+                          href="/category/all"
                           onClick={() => setCategoryMenuOpen(false)}
                           className="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
                         >
@@ -290,7 +290,7 @@ export function Header() {
                         {filteredCategories.map((cat) => (
                           <Link
                             key={cat.id}
-                            href={`/?category=${cat.id}#catalog`}
+                            href={`/category/${cat.id}`}
                             onClick={() => setCategoryMenuOpen(false)}
                             className="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
                           >
@@ -322,10 +322,26 @@ export function Header() {
 
               {/* REVIEWS BUTTON */}
               <Link
-                href="/#reviews"
-                className="rounded-lg px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-[#DEDBD2] transition-colors hover:bg-white/[0.04] hover:text-white"
+                href="/reviews"
+                className={`rounded-lg px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+                  pathname === '/reviews'
+                    ? 'bg-white/[0.06] text-[#FF5A1F]'
+                    : 'text-[#DEDBD2] hover:bg-white/[0.04] hover:text-white'
+                }`}
               >
                 Reviews
+              </Link>
+
+              {/* CONTACT BUTTON */}
+              <Link
+                href="/contact"
+                className={`rounded-lg px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${
+                  pathname === '/contact'
+                    ? 'bg-white/[0.06] text-[#FF5A1F]'
+                    : 'text-[#DEDBD2] hover:bg-white/[0.04] hover:text-white'
+                }`}
+              >
+                Contact
               </Link>
             </nav>
           </div>
@@ -479,7 +495,7 @@ export function Header() {
                 </span>
                 <div className="mt-2 space-y-1.5">
                   <Link
-                    href="/#catalog"
+                    href="/category/all"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block text-xs font-semibold text-slate-200"
                   >
@@ -488,7 +504,7 @@ export function Header() {
                   {filteredCategories.map((cat) => (
                     <Link
                       key={cat.id}
-                      href={`/?category=${cat.id}#catalog`}
+                      href={`/category/${cat.id}`}
                       onClick={() => setMobileMenuOpen(false)}
                       className="flex items-center justify-between text-xs text-slate-300"
                     >
@@ -512,11 +528,19 @@ export function Header() {
               </Link>
 
               <Link
-                href="/#reviews"
+                href="/reviews"
                 onClick={() => setMobileMenuOpen(false)}
                 className="rounded-lg px-3 py-2 text-sm font-bold uppercase tracking-wider text-[#DEDBD2] hover:bg-white/5 hover:text-white"
               >
                 Reviews
+              </Link>
+
+              <Link
+                href="/contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-3 py-2 text-sm font-bold uppercase tracking-wider text-[#DEDBD2] hover:bg-white/5 hover:text-white"
+              >
+                Contact
               </Link>
             </nav>
 

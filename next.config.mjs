@@ -48,7 +48,7 @@ const nextConfig = {
               "img-src 'self' blob: data: https: http:",
               "media-src 'self' blob: data:",
               "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.sentry.io https://*.posthog.com https://*.elfsight.com https://*.elfsightcdn.com https://elfsightcdn.com",
-              "frame-src 'self' https://*.elfsight.com https://*.elfsightcdn.com",
+              "frame-src 'self' https://*.elfsight.com https://*.elfsightcdn.com https://www.google.com https://maps.google.com",
               "frame-ancestors 'none'",
               "base-uri 'self'",
               "form-action 'self'",

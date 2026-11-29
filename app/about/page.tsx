@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { GoogleMapEmbed } from '@/app/components/ui/google-map-embed';
 import {
   Sparkles,
   Users,
@@ -113,7 +114,7 @@ export default function AboutPage() {
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <Link
-              href="/?category=all#catalog"
+              href="/category/all"
               className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-accent)] bg-[var(--indigo)] px-6 py-3 text-sm font-semibold text-white shadow-[var(--glow-indigo-md)] transition-all hover:bg-[var(--indigo-bright)] hover:shadow-[var(--glow-indigo-lg)] active:scale-95"
             >
               <span>Explore The Collection</span>
@@ -276,6 +277,11 @@ export default function AboutPage() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Flagship Studio Google Map */}
+        <section className="mt-16">
+          <GoogleMapEmbed heightClass="h-72 sm:h-80" />
         </section>
       </div>
     </main>

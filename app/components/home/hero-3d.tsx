@@ -36,7 +36,7 @@ export function Hero3D({ onSelectCategory }: Hero3DProps) {
       onPointerMove={handlePointerMove}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
-      className="relative flex min-h-[75vh] w-full select-none flex-col justify-between border-b border-white/10 bg-[#0A0C0E] lg:min-h-[calc(100vh-80px)]"
+      className="relative flex min-h-[75vh] w-full select-none flex-col justify-between border-b border-slate-200 bg-gradient-to-b from-[#EEF2F7] via-[#F8FAFC] to-[#FFFFFF] dark:border-white/10 dark:from-[#0A0C0E] dark:via-[#0A0C0E] dark:to-[#0A0C0E] lg:min-h-[calc(100vh-80px)]"
       style={{
         perspective: '1400px',
       }}
@@ -88,7 +88,7 @@ export function Hero3D({ onSelectCategory }: Hero3DProps) {
                   transform: `translate3d(${-mousePos.x * 10}px, 0, 10px)`,
                 }}
               >
-                <span className="font-display text-4xl font-black uppercase tracking-tight text-white drop-shadow-[0_15px_35px_rgba(0,0,0,0.95)] sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl">
+                <span className="font-display text-4xl font-black uppercase tracking-tight text-slate-900 drop-shadow-sm dark:text-white dark:drop-shadow-[0_15px_35px_rgba(0,0,0,0.95)] sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl">
                   PULSE
                 </span>
               </div>
@@ -99,15 +99,7 @@ export function Hero3D({ onSelectCategory }: Hero3DProps) {
                   transform: `translate3d(${mousePos.x * 8}px, 0, 10px)`,
                 }}
               >
-                <span
-                  className="font-display text-4xl font-black uppercase tracking-tight sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl"
-                  style={{
-                    background: 'linear-gradient(180deg, #FFFFFF 0%, #A5B4FC 50%, #6366F1 100%)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    filter: 'drop-shadow(0 10px 25px rgba(0,0,0,0.85))',
-                  }}
-                >
+                <span className="bg-gradient-to-b from-slate-900 via-indigo-600 to-indigo-500 bg-clip-text font-display text-4xl font-black uppercase tracking-tight text-transparent drop-shadow-sm dark:from-white dark:via-indigo-300 dark:to-indigo-500 dark:drop-shadow-[0_10px_25px_rgba(0,0,0,0.85)] sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl">
                   WEAR
                 </span>
               </div>
@@ -121,7 +113,7 @@ export function Hero3D({ onSelectCategory }: Hero3DProps) {
                   transform: `translate3d(${-mousePos.x * 8}px, 0, 10px)`,
                 }}
               >
-                <span className="font-display text-4xl font-black uppercase tracking-tight text-slate-400/60 drop-shadow-[0_15px_35px_rgba(0,0,0,0.95)] sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl">
+                <span className="font-display text-4xl font-black uppercase tracking-tight text-slate-400/80 dark:text-slate-400/60 dark:drop-shadow-[0_15px_35px_rgba(0,0,0,0.95)] sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl">
                   DROP
                 </span>
               </div>
@@ -132,7 +124,7 @@ export function Hero3D({ onSelectCategory }: Hero3DProps) {
                   transform: `translate3d(${mousePos.x * 10}px, 0, 10px)`,
                 }}
               >
-                <span className="font-display text-4xl font-black uppercase tracking-tight text-white/90 drop-shadow-[0_15px_35px_rgba(0,0,0,0.95)] sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl">
+                <span className="font-display text-4xl font-black uppercase tracking-tight text-slate-800/90 dark:text-white/90 dark:drop-shadow-[0_15px_35px_rgba(0,0,0,0.95)] sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl">
                   2026
                 </span>
               </div>

@@ -103,6 +103,9 @@ export function UsersDirectoryManager({
     return true;
   });
 
+  const adminUsers = filteredUsers.filter((u) => u.role === 'admin');
+  const regularUsers = filteredUsers.filter((u) => u.role !== 'admin');
+
   // Handle Create User
   const handleCreateUser = (e: React.FormEvent) => {
     e.preventDefault();
@@ -303,6 +306,225 @@ export function UsersDirectoryManager({
     setTimeout(() => setCopiedPass(false), 2000);
   };
 
+  const renderDirectoryTable = (
+    title: string,
+    subtitle: string,
+    icon: React.ReactNode,
+    rows: UserProfileItem[],
+    emptyMessage: string,
+    accentClass: string,
+  ) => (
+    <div
+      className="overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--surface-1)] shadow-xl backdrop-blur-md"
+      style={{
+        boxShadow: '0 20px 48px -12px rgba(0, 0, 0, 0.35), inset 0 1px 0 var(--edge-specular)',
+      }}
+    >
+      <div className="bg-[var(--surface-2)]/40 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
+        <div className="flex items-center gap-3">
+          <span
+            className={`flex h-8 w-8 items-center justify-center rounded-lg border ${accentClass}`}
+          >
+            {icon}
+          </span>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">{title}</h3>
+              <span className="rounded-full border border-[var(--border-default)] bg-[var(--surface-3)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--text-primary)]">
+                {rows.length}
+              </span>
+            </div>
+            <p className="text-[11px] text-[var(--text-tertiary)]">{subtitle}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-xs">
+          <thead className="bg-[var(--surface-2)]/50 border-b border-[var(--border-subtle)] text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
+            <tr>
+              <th className="px-5 py-3.5">User Identity</th>
+              <th className="px-4 py-3.5">Assigned Role</th>
+              <th className="px-4 py-3.5">Account Status</th>
+              <th className="px-4 py-3.5">Platform Activity</th>
+              <th className="px-4 py-3.5">Joined</th>
+              <th className="px-5 py-3.5 text-right">Administrative Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--border-subtle)]">
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="py-10 text-center text-xs text-[var(--text-tertiary)]">
+                  {emptyMessage}
+                </td>
+              </tr>
+            ) : (
+              rows.map((userItem) => {
+                const isSelf = userItem.id === currentAdminId;
+                const isSuspended = userItem.status === 'suspended';
+                const isDeleted = userItem.status === 'deleted';
+
+                return (
+                  <tr
+                    key={userItem.id}
+                    className="hover:bg-[var(--surface-2)]/40 transition-colors"
+                  >
+                    {/* Identity */}
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-3)] font-mono text-xs font-bold text-[var(--text-primary)]">
+                          {userItem.username.slice(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-semibold text-[var(--text-primary)]">
+                              {userItem.display_name || userItem.username}
+                            </span>
+                            {isSelf && (
+                              <span className="bg-[var(--indigo)]/20 py-0.2 rounded px-1.5 text-[9px] font-bold text-[var(--indigo-bright)]">
+                                YOU
+                              </span>
+                            )}
+                          </div>
+                          <div className="font-mono text-[11px] text-[var(--text-tertiary)]">
+                            @{userItem.username}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Role Dropdown */}
+                    <td className="px-4 py-4">
+                      {isSelf ? (
+                        <span className="inline-flex items-center gap-1 rounded-md border border-purple-500/30 bg-purple-500/10 px-2 py-1 text-[11px] font-bold text-purple-400">
+                          <ShieldCheck className="h-3 w-3" />
+                          Admin
+                        </span>
+                      ) : (
+                        <select
+                          value={userItem.role}
+                          onChange={(e) =>
+                            handleRoleChange(
+                              userItem.id,
+                              e.target.value as 'member' | 'moderator' | 'admin',
+                            )
+                          }
+                          disabled={isPending}
+                          className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-2)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none disabled:opacity-50"
+                        >
+                          <option value="member">Member</option>
+                          <option value="moderator">Moderator</option>
+                          <option value="admin">Administrator</option>
+                        </select>
+                      )}
+                    </td>
+
+                    {/* Status */}
+                    <td className="px-4 py-4">
+                      {userItem.status === 'active' && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-400">
+                          <CheckCircle2 className="h-3 w-3" />
+                          Active
+                        </span>
+                      )}
+                      {userItem.status === 'suspended' && (
+                        <div>
+                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-400">
+                            <ShieldAlert className="h-3 w-3" />
+                            Suspended
+                          </span>
+                          {userItem.suspended_until && (
+                            <div className="mt-0.5 text-[10px] text-[var(--text-tertiary)]">
+                              Until {new Date(userItem.suspended_until).toLocaleDateString()}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      {userItem.status === 'deleted' && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-400">
+                          <XCircle className="h-3 w-3" />
+                          Deleted
+                        </span>
+                      )}
+                    </td>
+
+                    {/* Activity */}
+                    <td className="px-4 py-4">
+                      <div className="flex items-center gap-3 text-[11px] text-[var(--text-secondary)]">
+                        <div>
+                          <strong className="text-[var(--text-primary)]">
+                            {userItem.ideas_count ?? 0}
+                          </strong>{' '}
+                          ideas
+                        </div>
+                        <div>
+                          <strong className="text-[var(--cyan-bright)]">
+                            {userItem.votes_cast_count ?? 0}
+                          </strong>{' '}
+                          votes
+                        </div>
+                        {Boolean(userItem.cycles_won) && (
+                          <span className="rounded bg-amber-500/20 px-1 py-0.5 font-bold text-amber-300">
+                            🏆 {userItem.cycles_won} won
+                          </span>
+                        )}
+                      </div>
+                    </td>
+
+                    {/* Joined Date */}
+                    <td className="px-4 py-4 text-[11px] text-[var(--text-tertiary)]">
+                      {formatDistanceToNow(new Date(userItem.created_at), { addSuffix: true })}
+                    </td>
+
+                    {/* Actions */}
+                    <td className="px-5 py-4 text-right">
+                      {!isSelf && (
+                        <div className="flex items-center justify-end gap-2">
+                          {isSuspended ? (
+                            <button
+                              onClick={() => handleUnsuspend(userItem.id, userItem.username)}
+                              disabled={isPending}
+                              className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-600 hover:text-white disabled:opacity-50"
+                            >
+                              Restore
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => {
+                                setSuspendTarget(userItem);
+                                setSuspendReason('');
+                              }}
+                              disabled={isPending || isDeleted}
+                              className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-600 hover:text-white disabled:opacity-50"
+                            >
+                              Suspend
+                            </button>
+                          )}
+
+                          <button
+                            onClick={() => {
+                              setDeleteTarget(userItem);
+                              setDeleteReason('');
+                            }}
+                            disabled={isPending}
+                            className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-1.5 text-rose-300 hover:bg-rose-600 hover:text-white disabled:opacity-50"
+                            title="Remove / Delete User"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+
   return (
     <div className="space-y-6">
       {/* Alert banner */}
@@ -479,197 +701,27 @@ export function UsersDirectoryManager({
         </div>
       </div>
 
-      {/* Users Table / Grid */}
-      <div
-        className="overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--surface-1)] shadow-xl backdrop-blur-md"
-        style={{
-          boxShadow: '0 20px 48px -12px rgba(0, 0, 0, 0.35), inset 0 1px 0 var(--edge-specular)',
-        }}
-      >
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[var(--surface-2)]/50 border-b border-[var(--border-subtle)] text-[10px] font-bold uppercase tracking-wider text-[var(--text-tertiary)]">
-              <tr>
-                <th className="px-5 py-3.5">User Identity</th>
-                <th className="px-4 py-3.5">Assigned Role</th>
-                <th className="px-4 py-3.5">Account Status</th>
-                <th className="px-4 py-3.5">Platform Activity</th>
-                <th className="px-4 py-3.5">Joined</th>
-                <th className="px-5 py-3.5 text-right">Administrative Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
-              {filteredUsers.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-12 text-center text-xs text-[var(--text-tertiary)]">
-                    No users found matching current filters.
-                  </td>
-                </tr>
-              ) : (
-                filteredUsers.map((userItem) => {
-                  const isSelf = userItem.id === currentAdminId;
-                  const isSuspended = userItem.status === 'suspended';
-                  const isDeleted = userItem.status === 'deleted';
+      {/* Separate Administrators Section */}
+      {(roleFilter === 'all' || roleFilter === 'admin') &&
+        renderDirectoryTable(
+          'Administrators',
+          'Privileged platform administrators separated from community users',
+          <ShieldCheck className="h-4 w-4" />,
+          adminUsers,
+          'No administrators found matching current filters.',
+          'border-purple-500/30 bg-purple-500/10 text-purple-400',
+        )}
 
-                  return (
-                    <tr
-                      key={userItem.id}
-                      className="hover:bg-[var(--surface-2)]/40 transition-colors"
-                    >
-                      {/* Identity */}
-                      <td className="px-5 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--surface-3)] font-mono text-xs font-bold text-[var(--text-primary)]">
-                            {userItem.username.slice(0, 2).toUpperCase()}
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-semibold text-[var(--text-primary)]">
-                                {userItem.display_name || userItem.username}
-                              </span>
-                              {isSelf && (
-                                <span className="bg-[var(--indigo)]/20 py-0.2 rounded px-1.5 text-[9px] font-bold text-[var(--indigo-bright)]">
-                                  YOU
-                                </span>
-                              )}
-                            </div>
-                            <div className="font-mono text-[11px] text-[var(--text-tertiary)]">
-                              @{userItem.username}
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Role Dropdown */}
-                      <td className="px-4 py-4">
-                        {isSelf ? (
-                          <span className="inline-flex items-center gap-1 rounded-md border border-purple-500/30 bg-purple-500/10 px-2 py-1 text-[11px] font-bold text-purple-400">
-                            <ShieldCheck className="h-3 w-3" />
-                            Admin
-                          </span>
-                        ) : (
-                          <select
-                            value={userItem.role}
-                            onChange={(e) =>
-                              handleRoleChange(
-                                userItem.id,
-                                e.target.value as 'member' | 'moderator' | 'admin',
-                              )
-                            }
-                            disabled={isPending}
-                            className="rounded-lg border border-[var(--border-default)] bg-[var(--surface-2)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] focus:border-[var(--indigo)] focus:outline-none disabled:opacity-50"
-                          >
-                            <option value="member">Member</option>
-                            <option value="moderator">Moderator</option>
-                            <option value="admin">Administrator</option>
-                          </select>
-                        )}
-                      </td>
-
-                      {/* Status */}
-                      <td className="px-4 py-4">
-                        {userItem.status === 'active' && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-400">
-                            <CheckCircle2 className="h-3 w-3" />
-                            Active
-                          </span>
-                        )}
-                        {userItem.status === 'suspended' && (
-                          <div>
-                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-400">
-                              <ShieldAlert className="h-3 w-3" />
-                              Suspended
-                            </span>
-                            {userItem.suspended_until && (
-                              <div className="mt-0.5 text-[10px] text-[var(--text-tertiary)]">
-                                Until {new Date(userItem.suspended_until).toLocaleDateString()}
-                              </div>
-                            )}
-                          </div>
-                        )}
-                        {userItem.status === 'deleted' && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-400">
-                            <XCircle className="h-3 w-3" />
-                            Deleted
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Activity */}
-                      <td className="px-4 py-4">
-                        <div className="flex items-center gap-3 text-[11px] text-[var(--text-secondary)]">
-                          <div>
-                            <strong className="text-[var(--text-primary)]">
-                              {userItem.ideas_count ?? 0}
-                            </strong>{' '}
-                            ideas
-                          </div>
-                          <div>
-                            <strong className="text-[var(--cyan-bright)]">
-                              {userItem.votes_cast_count ?? 0}
-                            </strong>{' '}
-                            votes
-                          </div>
-                          {Boolean(userItem.cycles_won) && (
-                            <span className="rounded bg-amber-500/20 px-1 py-0.5 font-bold text-amber-300">
-                              🏆 {userItem.cycles_won} won
-                            </span>
-                          )}
-                        </div>
-                      </td>
-
-                      {/* Joined Date */}
-                      <td className="px-4 py-4 text-[11px] text-[var(--text-tertiary)]">
-                        {formatDistanceToNow(new Date(userItem.created_at), { addSuffix: true })}
-                      </td>
-
-                      {/* Actions */}
-                      <td className="px-5 py-4 text-right">
-                        {!isSelf && (
-                          <div className="flex items-center justify-end gap-2">
-                            {isSuspended ? (
-                              <button
-                                onClick={() => handleUnsuspend(userItem.id, userItem.username)}
-                                disabled={isPending}
-                                className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-600 hover:text-white disabled:opacity-50"
-                              >
-                                Restore
-                              </button>
-                            ) : (
-                              <button
-                                onClick={() => {
-                                  setSuspendTarget(userItem);
-                                  setSuspendReason('');
-                                }}
-                                disabled={isPending || isDeleted}
-                                className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-amber-600 hover:text-white disabled:opacity-50"
-                              >
-                                Suspend
-                              </button>
-                            )}
-
-                            <button
-                              onClick={() => {
-                                setDeleteTarget(userItem);
-                                setDeleteReason('');
-                              }}
-                              disabled={isPending}
-                              className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-1.5 text-rose-300 hover:bg-rose-600 hover:text-white disabled:opacity-50"
-                              title="Remove / Delete User"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      {/* Separate Community Users Section (Members & Moderators) */}
+      {roleFilter !== 'admin' &&
+        renderDirectoryTable(
+          'Users & Community Members',
+          'Standard members and moderators (administrators listed separately above)',
+          <Users className="h-4 w-4" />,
+          regularUsers,
+          'No users found matching current filters.',
+          'border-indigo-500/30 bg-indigo-500/10 text-[var(--indigo-bright)]',
+        )}
 
       {/* Add New User Modal Dialog */}
       {isAddUserOpen && (
