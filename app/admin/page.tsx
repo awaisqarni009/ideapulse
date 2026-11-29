@@ -874,8 +874,48 @@ export default function AdminPage() {
   };
 
   // ==========================================
-  // ORDER ACTIONS
+  // ORDER ACTIONS & EDIT MODAL STATE
   // ==========================================
+  const [editingOrder, setEditingOrder] = useState<AdminOrder | null>(null);
+
+  const handleOpenEditOrder = (order: AdminOrder) => {
+    setEditingOrder({
+      ...order,
+      customer: { ...order.customer },
+      items: order.items.map((item) => ({ ...item })),
+    });
+  };
+
+  const handleSaveEditedOrder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingOrder) return;
+
+    const recalcSubtotal = editingOrder.items.reduce(
+      (sum, it) => sum + it.price * (it.quantity || 1),
+      0,
+    );
+    const recalcTotal = Math.max(
+      0,
+      recalcSubtotal + (Number(editingOrder.shipping) || 0) - (Number(editingOrder.discount) || 0),
+    );
+
+    const finalizedOrder: AdminOrder = {
+      ...editingOrder,
+      subtotal: recalcSubtotal,
+      total: recalcTotal,
+    };
+
+    const updated = ordersList.map((ord) =>
+      ord.orderId === finalizedOrder.orderId ? finalizedOrder : ord,
+    );
+    setOrdersList(updated);
+    try {
+      localStorage.setItem('pulsewear_orders_v1', JSON.stringify(updated));
+    } catch {}
+    setEditingOrder(null);
+    showToast(`Order #${finalizedOrder.orderId} updated successfully.`);
+  };
+
   const handleUpdateOrderStatus = (orderId: string, newStatus: AdminOrder['status']) => {
     const updated = ordersList.map((ord) =>
       ord.orderId === orderId ? { ...ord, status: newStatus } : ord,
@@ -940,7 +980,7 @@ export default function AdminPage() {
     return true;
   });
 
-  // Filtered Users
+  // Filtered Users (Separated: Admins vs Customers & Other Users)
   const filteredUsers = usersList.filter((u) => {
     if (userRoleFilter !== 'all' && u.role !== userRoleFilter) return false;
     if (userSearch.trim()) {
@@ -954,6 +994,208 @@ export default function AdminPage() {
     }
     return true;
   });
+
+  const adminUsersList = filteredUsers.filter((u) => u.role === 'admin');
+  const nonAdminUsersList = filteredUsers.filter((u) => u.role !== 'admin');
+
+  const getRoleSelectClasses = (role: AdminUser['role']) => {
+    switch (role) {
+      case 'admin':
+        return 'border-purple-300 bg-purple-100 text-purple-900 dark:border-purple-500/40 dark:bg-purple-500/20 dark:text-purple-200';
+      case 'vip':
+        return 'border-amber-300 bg-amber-100 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-200';
+      case 'staff':
+        return 'border-cyan-300 bg-cyan-100 text-cyan-900 dark:border-cyan-500/40 dark:bg-cyan-500/20 dark:text-cyan-200';
+      default:
+        return 'border-slate-300 bg-slate-100 text-slate-900 dark:border-slate-600/50 dark:bg-slate-800 dark:text-slate-100';
+    }
+  };
+
+  const renderAdminUsersTable = (
+    sectionTitle: string,
+    sectionSubtitle: string,
+    rows: AdminUser[],
+    emptyText: string,
+    isAdminSection: boolean,
+  ) => (
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#0C101A]">
+      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3.5 dark:border-white/10 dark:bg-white/[0.03]">
+        <div className="flex items-center gap-2.5">
+          <span
+            className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
+              isAdminSection
+                ? 'border-purple-300 bg-purple-100 text-purple-700 dark:border-purple-500/40 dark:bg-purple-500/20 dark:text-purple-300'
+                : 'border-indigo-300 bg-indigo-100 text-indigo-700 dark:border-indigo-500/40 dark:bg-indigo-500/20 dark:text-indigo-300'
+            }`}
+          >
+            {isAdminSection ? <Shield className="h-4 w-4" /> : <Users className="h-4 w-4" />}
+          </span>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">
+                {sectionTitle}
+              </h3>
+              <span className="rounded-full border border-slate-300 bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-slate-800 dark:border-white/15 dark:bg-white/10 dark:text-white">
+                {rows.length}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">{sectionSubtitle}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-xs">
+          <thead className="border-b border-slate-200 bg-slate-50/70 text-slate-500 dark:border-white/10 dark:bg-white/[0.02] dark:text-slate-400">
+            <tr>
+              <th className="px-5 py-3.5 font-bold uppercase tracking-wider">User / Account</th>
+              <th className="px-4 py-3.5 font-bold uppercase tracking-wider">Contact</th>
+              <th className="px-4 py-3.5 font-bold uppercase tracking-wider">Role</th>
+              <th className="px-4 py-3.5 font-bold uppercase tracking-wider">Status</th>
+              <th className="px-4 py-3.5 font-bold uppercase tracking-wider">Purchases</th>
+              <th className="px-4 py-3.5 font-bold uppercase tracking-wider">Joined</th>
+              <th className="px-5 py-3.5 text-right font-bold uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200 text-slate-700 dark:divide-white/5 dark:text-slate-300">
+            {rows.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={7}
+                  className="py-10 text-center text-xs text-slate-500 dark:text-slate-400"
+                >
+                  {emptyText}
+                </td>
+              </tr>
+            ) : (
+              rows.map((u) => (
+                <tr
+                  key={u.id}
+                  className="transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.02]"
+                >
+                  {/* Name & Avatar */}
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-700 to-purple-600 font-display font-bold text-white shadow-md">
+                        {u.avatarUrl ? (
+                          <img
+                            src={u.avatarUrl}
+                            alt={u.fullName}
+                            className="h-full w-full rounded-xl object-cover"
+                          />
+                        ) : (
+                          u.fullName.charAt(0)
+                        )}
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-1.5 font-bold text-slate-900 dark:text-white">
+                          <span>{u.fullName}</span>
+                          {u.role === 'admin' && (
+                            <Shield className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
+                          )}
+                          {u.role === 'vip' && (
+                            <Award className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                          )}
+                        </div>
+                        <div className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                          @{u.username}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+
+                  {/* Contact */}
+                  <td className="px-4 py-3.5">
+                    <div className="font-medium text-slate-900 dark:text-white">{u.email}</div>
+                    <div className="font-mono text-[10px] text-slate-500">{u.phone}</div>
+                  </td>
+
+                  {/* Role Selector (High-Contrast Dual-Mode Colors) */}
+                  <td className="px-4 py-3.5">
+                    <select
+                      value={u.role}
+                      onChange={(e) => handleUpdateUserRole(u.id, e.target.value as any)}
+                      className={`cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-bold uppercase focus:outline-none ${getRoleSelectClasses(
+                        u.role,
+                      )}`}
+                    >
+                      <option
+                        value="customer"
+                        className="bg-white text-slate-900 dark:bg-[#0D111A] dark:text-slate-100"
+                      >
+                        Customer
+                      </option>
+                      <option
+                        value="vip"
+                        className="bg-white text-slate-900 dark:bg-[#0D111A] dark:text-slate-100"
+                      >
+                        VIP Member
+                      </option>
+                      <option
+                        value="staff"
+                        className="bg-white text-slate-900 dark:bg-[#0D111A] dark:text-slate-100"
+                      >
+                        Staff
+                      </option>
+                      <option
+                        value="admin"
+                        className="bg-white text-slate-900 dark:bg-[#0D111A] dark:text-slate-100"
+                      >
+                        Admin
+                      </option>
+                    </select>
+                  </td>
+
+                  {/* Status Toggle */}
+                  <td className="px-4 py-3.5">
+                    <button
+                      onClick={() => handleToggleUserStatus(u.id)}
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-opacity hover:opacity-80 ${
+                        u.status === 'active'
+                          ? 'border border-emerald-300 bg-emerald-100 text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-400'
+                          : 'border border-red-300 bg-red-100 text-red-800 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400'
+                      }`}
+                    >
+                      ● {u.status}
+                    </button>
+                  </td>
+
+                  {/* Purchases */}
+                  <td className="px-4 py-3.5">
+                    <div className="font-bold text-slate-900 dark:text-white">
+                      ${u.totalSpent.toFixed(2)}
+                    </div>
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                      {u.ordersCount} orders
+                    </div>
+                  </td>
+
+                  {/* Joined Date */}
+                  <td className="px-4 py-3.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    {u.joinedDate}
+                  </td>
+
+                  {/* Actions */}
+                  <td className="px-5 py-3.5 text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        onClick={() => handleRemoveUser(u.id, u.fullName)}
+                        className="flex h-8 items-center gap-1 rounded-lg border border-red-300 bg-red-50 px-2.5 text-[11px] font-bold text-red-700 hover:bg-red-100 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20 dark:hover:text-red-300"
+                        title="Remove user"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Remove</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-[#07090E] text-slate-100">
@@ -1739,127 +1981,25 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Users Directory Table */}
-            <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#0C101A] shadow-xl">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-white/10 bg-white/[0.02] text-slate-400">
-                  <tr>
-                    <th className="px-5 py-3.5 font-bold uppercase tracking-wider">
-                      User / Account
-                    </th>
-                    <th className="px-4 py-3.5 font-bold uppercase tracking-wider">Contact</th>
-                    <th className="px-4 py-3.5 font-bold uppercase tracking-wider">Role</th>
-                    <th className="px-4 py-3.5 font-bold uppercase tracking-wider">Status</th>
-                    <th className="px-4 py-3.5 font-bold uppercase tracking-wider">Purchases</th>
-                    <th className="px-4 py-3.5 font-bold uppercase tracking-wider">Joined</th>
-                    <th className="px-5 py-3.5 text-right font-bold uppercase tracking-wider">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5 text-slate-300">
-                  {filteredUsers.map((u) => {
-                    return (
-                      <tr key={u.id} className="transition-colors hover:bg-white/[0.02]">
-                        {/* Name & Avatar */}
-                        <td className="px-5 py-3.5">
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-900 to-purple-800 font-display font-bold text-white shadow-md">
-                              {u.avatarUrl ? (
-                                <img
-                                  src={u.avatarUrl}
-                                  alt={u.fullName}
-                                  className="h-full w-full rounded-xl object-cover"
-                                />
-                              ) : (
-                                u.fullName.charAt(0)
-                              )}
-                            </div>
-                            <div>
-                              <div className="flex items-center gap-1.5 font-bold text-white">
-                                <span>{u.fullName}</span>
-                                {u.role === 'admin' && (
-                                  <Shield className="h-3 w-3 text-purple-400" />
-                                )}
-                                {u.role === 'vip' && <Award className="h-3 w-3 text-amber-400" />}
-                              </div>
-                              <div className="font-mono text-[10px] text-slate-400">
-                                @{u.username}
-                              </div>
-                            </div>
-                          </div>
-                        </td>
+            {/* Separate Administrators Directory */}
+            {(userRoleFilter === 'all' || userRoleFilter === 'admin') &&
+              renderAdminUsersTable(
+                'Administrators',
+                'Platform administrators separated from customers & standard users',
+                adminUsersList,
+                'No administrators match the current search.',
+                true,
+              )}
 
-                        {/* Contact */}
-                        <td className="px-4 py-3.5">
-                          <div className="text-white">{u.email}</div>
-                          <div className="font-mono text-[10px] text-slate-500">{u.phone}</div>
-                        </td>
-
-                        {/* Role Selector */}
-                        <td className="px-4 py-3.5">
-                          <select
-                            value={u.role}
-                            onChange={(e) => handleUpdateUserRole(u.id, e.target.value as any)}
-                            className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold uppercase ${
-                              u.role === 'admin'
-                                ? 'border-purple-500/30 bg-purple-500/10 text-purple-300'
-                                : u.role === 'vip'
-                                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
-                                  : u.role === 'staff'
-                                    ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300'
-                                    : 'border-white/10 bg-[#07090E] text-slate-300'
-                            }`}
-                          >
-                            <option value="customer">Customer</option>
-                            <option value="vip">VIP Member</option>
-                            <option value="staff">Staff</option>
-                            <option value="admin">Admin</option>
-                          </select>
-                        </td>
-
-                        {/* Status Toggle */}
-                        <td className="px-4 py-3.5">
-                          <button
-                            onClick={() => handleToggleUserStatus(u.id)}
-                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-opacity hover:opacity-80 ${
-                              u.status === 'active'
-                                ? 'border border-emerald-500/20 bg-emerald-500/10 text-emerald-400'
-                                : 'border border-red-500/20 bg-red-500/10 text-red-400'
-                            }`}
-                          >
-                            ● {u.status}
-                          </button>
-                        </td>
-
-                        {/* Purchases */}
-                        <td className="px-4 py-3.5">
-                          <div className="font-bold text-white">${u.totalSpent.toFixed(2)}</div>
-                          <div className="text-[10px] text-slate-400">{u.ordersCount} orders</div>
-                        </td>
-
-                        {/* Joined Date */}
-                        <td className="px-4 py-3.5 text-[11px] text-slate-400">{u.joinedDate}</td>
-
-                        {/* Actions (REMOVE USER) */}
-                        <td className="px-5 py-3.5 text-right">
-                          <div className="flex items-center justify-end gap-1.5">
-                            <button
-                              onClick={() => handleRemoveUser(u.id, u.fullName)}
-                              className="flex h-8 items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 text-[11px] font-bold text-red-400 hover:bg-red-500/20 hover:text-red-300"
-                              title="Remove user"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              <span>Remove</span>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            {/* Separate Customers, VIPs & Staff Directory */}
+            {userRoleFilter !== 'admin' &&
+              renderAdminUsersTable(
+                'Users & Customers',
+                'VIP members, staff, and registered customers',
+                nonAdminUsersList,
+                'No customers or users match the current search.',
+                false,
+              )}
           </div>
         )}
 
@@ -1960,10 +2100,18 @@ export default function AdminPage() {
 
                       <td className="px-5 py-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            onClick={() => handleOpenEditOrder(ord)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-indigo-400/30 bg-indigo-500/15 px-2.5 py-1 text-[10px] font-bold text-indigo-700 hover:bg-indigo-500/25 dark:text-indigo-300"
+                            title="Edit order details, items, address, or status"
+                          >
+                            <Edit3 className="h-3 w-3" />
+                            <span>Edit Order</span>
+                          </button>
                           {ord.status === 'Processing' && (
                             <button
                               onClick={() => handleUpdateOrderStatus(ord.orderId, 'Shipped')}
-                              className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-[10px] font-bold text-cyan-300 hover:bg-cyan-500/20"
+                              className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-[10px] font-bold text-cyan-700 hover:bg-cyan-500/20 dark:text-cyan-300"
                             >
                               Mark Shipped
                             </button>
@@ -1971,7 +2119,7 @@ export default function AdminPage() {
                           {ord.status === 'Shipped' && (
                             <button
                               onClick={() => handleUpdateOrderStatus(ord.orderId, 'Delivered')}
-                              className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-300 hover:bg-emerald-500/20"
+                              className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
                             >
                               Mark Delivered
                             </button>
@@ -1979,7 +2127,7 @@ export default function AdminPage() {
                           {ord.status !== 'Cancelled' && ord.status !== 'Delivered' && (
                             <button
                               onClick={() => handleUpdateOrderStatus(ord.orderId, 'Cancelled')}
-                              className="rounded-lg border border-red-500/20 bg-red-500/5 px-2 py-1 text-[10px] text-red-400 hover:bg-red-500/15"
+                              className="rounded-lg border border-red-500/20 bg-red-500/5 px-2 py-1 text-[10px] text-red-600 hover:bg-red-500/15 dark:text-red-400"
                             >
                               Cancel
                             </button>
@@ -2910,6 +3058,260 @@ export default function AdminPage() {
                 >
                   <Check className="h-4 w-4" />
                   <span>{editingCategory ? 'Update Category' : 'Save Category'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          MODAL: EDIT ORDER DETAILS, STATUS & ITEMS
+         ======================================================== */}
+      {editingOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-md">
+          <div className="my-8 w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl dark:border-white/10 dark:bg-[#0C101A] dark:text-slate-100 sm:p-8">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-white/10">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                  <Edit3 className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-display text-lg font-black text-slate-900 dark:text-white">
+                    Edit Order #{editingOrder.orderId}
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Placed on {editingOrder.date} · Update customer details, items, or status
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setEditingOrder(null)}
+                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEditedOrder} className="mt-5 space-y-4">
+              {/* Customer Info */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Customer Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editingOrder.customer.fullName}
+                    onChange={(e) =>
+                      setEditingOrder({
+                        ...editingOrder,
+                        customer: { ...editingOrder.customer, fullName: e.target.value },
+                      })
+                    }
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#07090E] dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Phone Number
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editingOrder.customer.phone}
+                    onChange={(e) =>
+                      setEditingOrder({
+                        ...editingOrder,
+                        customer: { ...editingOrder.customer, phone: e.target.value },
+                      })
+                    }
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#07090E] dark:text-white"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Delivery Address
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editingOrder.customer.address}
+                  onChange={(e) =>
+                    setEditingOrder({
+                      ...editingOrder,
+                      customer: { ...editingOrder.customer, address: e.target.value },
+                    })
+                  }
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#07090E] dark:text-white"
+                />
+              </div>
+
+              {/* Status & Payment */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Order Status
+                  </label>
+                  <select
+                    value={editingOrder.status}
+                    onChange={(e) =>
+                      setEditingOrder({
+                        ...editingOrder,
+                        status: e.target.value as AdminOrder['status'],
+                      })
+                    }
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#07090E] dark:text-white"
+                  >
+                    <option value="Processing">Processing</option>
+                    <option value="Shipped">Shipped</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Payment Method
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editingOrder.paymentMethod}
+                    onChange={(e) =>
+                      setEditingOrder({ ...editingOrder, paymentMethod: e.target.value })
+                    }
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#07090E] dark:text-white"
+                  />
+                </div>
+              </div>
+
+              {/* Order Items Editor */}
+              <div>
+                <label className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Order Items (Size & Quantity)
+                </label>
+                <div className="max-h-48 space-y-2 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-[#07090E]">
+                  {editingOrder.items.map((item, idx) => (
+                    <div
+                      key={`${item.id}-${idx}`}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs dark:border-white/10 dark:bg-[#0C101A]"
+                    >
+                      <div className="min-w-[140px] flex-1">
+                        <div className="font-bold text-slate-900 dark:text-white">{item.title}</div>
+                        <div className="font-mono text-[10px] text-slate-500">
+                          ${item.price.toFixed(2)} each
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={item.size}
+                          onChange={(e) => {
+                            const updatedItems = editingOrder.items.map((it, i) =>
+                              i === idx ? { ...it, size: e.target.value } : it,
+                            );
+                            setEditingOrder({ ...editingOrder, items: updatedItems });
+                          }}
+                          className="rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-[11px] font-bold text-slate-900 dark:border-white/10 dark:bg-[#07090E] dark:text-white"
+                        >
+                          {['S', 'M', 'L', 'XL', 'XXL'].map((sz) => (
+                            <option key={sz} value={sz}>
+                              {sz}
+                            </option>
+                          ))}
+                        </select>
+
+                        <input
+                          type="number"
+                          min={1}
+                          value={item.quantity || 1}
+                          onChange={(e) => {
+                            const qty = Math.max(1, parseInt(e.target.value || '1', 10));
+                            const updatedItems = editingOrder.items.map((it, i) =>
+                              i === idx ? { ...it, quantity: qty } : it,
+                            );
+                            setEditingOrder({ ...editingOrder, items: updatedItems });
+                          }}
+                          className="w-16 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1 text-center font-mono text-[11px] font-bold text-slate-900 dark:border-white/10 dark:bg-[#07090E] dark:text-white"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Shipping & Discount Adjustments + Live Total */}
+              <div className="grid grid-cols-3 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-[#07090E]">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                    Shipping ($)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={editingOrder.shipping}
+                    onChange={(e) =>
+                      setEditingOrder({
+                        ...editingOrder,
+                        shipping: parseFloat(e.target.value) || 0,
+                      })
+                    }
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-white/10 dark:bg-[#0C101A] dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                    Discount ($)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={editingOrder.discount}
+                    onChange={(e) =>
+                      setEditingOrder({
+                        ...editingOrder,
+                        discount: parseFloat(e.target.value) || 0,
+                      })
+                    }
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 dark:border-white/10 dark:bg-[#0C101A] dark:text-white"
+                  />
+                </div>
+                <div className="flex flex-col justify-center text-right">
+                  <span className="text-[10px] font-bold uppercase text-slate-500">
+                    Updated Total
+                  </span>
+                  <span className="font-display text-lg font-black text-indigo-600 dark:text-indigo-400">
+                    $
+                    {Math.max(
+                      0,
+                      editingOrder.items.reduce((s, it) => s + it.price * (it.quantity || 1), 0) +
+                        (Number(editingOrder.shipping) || 0) -
+                        (Number(editingOrder.discount) || 0),
+                    ).toFixed(2)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setEditingOrder(null)}
+                  className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:border-white/10 dark:text-slate-400 dark:hover:text-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-md shadow-indigo-600/30 hover:bg-indigo-500"
+                >
+                  <Check className="h-4 w-4" />
+                  <span>Save Order Changes</span>
                 </button>
               </div>
             </form>
