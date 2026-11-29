@@ -22,9 +22,12 @@ export function ElfsightChatbot() {
   }, []);
 
   return (
-    <>
+    <div className="pointer-events-none fixed bottom-0 right-0 z-40 h-0 w-0 overflow-visible">
       <Script src="https://elfsightcdn.com/platform.js" strategy="afterInteractive" async />
-      <div className="elfsight-app-654b7ef6-6352-4679-b208-9fdafa5a2d64" data-elfsight-app-lazy />
-    </>
+      <div
+        className="elfsight-app-654b7ef6-6352-4679-b208-9fdafa5a2d64 pointer-events-auto"
+        data-elfsight-app-lazy
+      />
+    </div>
   );
 }
